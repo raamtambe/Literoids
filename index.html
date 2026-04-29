@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Literoids</title>
+  <style>
+    :root {
+      --bg: #f4efe6;
+      --bg-accent: #efe4d0;
+      --card: #fffdf9;
+      --card-soft: #faf5eb;
+      --ink: #152238;
+      --muted: #667085;
+      --line: #d9ccb7;
+      --line-strong: #b7a68c;
+      --gold: #b57917;
+      --gold-soft: rgba(181, 121, 23, 0.14);
+      --green: #2f7d52;
+      --blue: #2457a5;
+      --shadow: 0 18px 50px rgba(35, 28, 19, 0.10);
+      --radius-xl: 28px;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Avenir Next", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top right, rgba(181, 121, 23, 0.10), transparent 28%),
+        linear-gradient(180deg, #fbf8f2 0%, var(--bg) 100%);
+      min-height: 100vh;
+    }
+
+    .shell {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 32px 28px 40px;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(300px, 0.9fr);
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+
+    .hero-card,
+    .workspace-card,
+    .panel,
+    .results-card,
+    .error-card,
+    .processing-card {
+      background: var(--card);
+      border: 1px solid rgba(183, 166, 140, 0.55);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow);
+    }
+
+    .hero-card {
+      padding: 28px 30px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      right: -40px;
+      top: -40px;
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(181, 121, 23, 0.12), transparent 68%);
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      color: var(--gold);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(40px, 5vw, 64px);
+      line-height: 0.95;
+      letter-spacing: -0.04em;
+    }
+
+    .lead {
+      margin: 18px 0 0;
+      max-width: 760px;
+      font-size: 18px;
+      line-height: 1.55;
+      color: #30425c;
+    }
+
+    .hero-side {
+      padding: 24px;
+      display: grid;
+      gap: 14px;
+      align-content: start;
+    }
+
+    .hero-pill-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .hero-pill,
+    .feature-pill {
+      padding: 14px 16px;
+      border-radius: 18px;
+      border: 1px solid rgba(183, 166, 140, 0.6);
+      background: linear-gradient(180deg, #ffffff, #fcf7ef);
+    }
+
+    .hero-pill strong,
+    .feature-pill strong {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
+
+    .hero-pill span,
+    .feature-pill span {
+      display: block;
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+
+    .workspace-card {
+      padding: 24px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .section-header h2,
+    .results-card h2,
+    .processing-card h2,
+    .error-card h2 {
+      margin: 0;
+      font-size: 28px;
+      letter-spacing: -0.03em;
+    }
+
+    .section-copy {
+      max-width: 760px;
+    }
+
+    .section-copy p,
+    .subcopy,
+    .hint,
+    .result-summary,
+    .error-copy {
+      margin: 6px 0 0;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .panel-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .panel {
+      padding: 18px;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(180deg, #fffdf8, var(--card-soft));
+    }
+
+    .panel h3 {
+      margin: 0 0 6px;
+      font-size: 15px;
+    }
+
+    .path-value {
+      min-height: 38px;
+      margin-top: 10px;
+      font-size: 12px;
+      line-height: 1.5;
+      color: #31425f;
+      word-break: break-word;
+    }
+
+    .path-value.default {
+      color: var(--muted);
+    }
+
+    .button-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    button {
+      appearance: none;
+      border: none;
+      border-radius: 999px;
+      padding: 12px 18px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease;
+    }
+
+    button:hover { transform: translateY(-1px); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #173f77, #2457a5);
+      color: #fff;
+      box-shadow: 0 10px 22px rgba(36, 87, 165, 0.24);
+    }
+
+    .btn-secondary {
+      background: #f8f1e6;
+      color: var(--ink);
+      border: 1px solid rgba(183, 166, 140, 0.8);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px dashed rgba(183, 166, 140, 0.95);
+    }
+
+    .table-wrap {
+      overflow: hidden;
+      border-radius: 22px;
+      border: 1px solid rgba(183, 166, 140, 0.65);
+      background: #fff;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.7);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      padding: 14px 14px;
+      border-bottom: 1px solid rgba(217, 204, 183, 0.8);
+      vertical-align: top;
+      text-align: left;
+    }
+
+    th {
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      background: #fbf6ee;
+    }
+
+    tbody tr:last-child td { border-bottom: none; }
+
+    .row-index {
+      width: 48px;
+      font-weight: 700;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .drop-cell {
+      position: relative;
+      min-height: 106px;
+      border-radius: 16px;
+      border: 1px dashed rgba(183, 166, 140, 0.85);
+      background: linear-gradient(180deg, #fffdf9, #f9f3e9);
+      padding: 14px;
+      display: grid;
+      gap: 8px;
+      cursor: pointer;
+      transition: border-color 0.18s ease, background 0.18s ease, transform 0.18s ease;
+    }
+
+    .drop-cell:hover { border-color: var(--gold); transform: translateY(-1px); }
+    .drop-cell.active { border-color: var(--blue); background: #eef4ff; }
+    .drop-cell.filled { border-style: solid; background: #f6fbf7; border-color: rgba(47, 125, 82, 0.48); }
+
+    .drop-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .drop-title {
+      font-size: 13px;
+      line-height: 1.4;
+      font-weight: 700;
+      color: var(--ink);
+      word-break: break-word;
+      padding-right: 26px;
+    }
+
+    .drop-hint {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+      word-break: break-word;
+    }
+
+    .clear-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      border-radius: 999px;
+      background: #efe6d7;
+      color: #6d5f4d;
+      font-weight: 800;
+    }
+
+    .output-card {
+      padding: 14px;
+      min-height: 106px;
+      border-radius: 16px;
+      border: 1px solid rgba(183, 166, 140, 0.65);
+      background: linear-gradient(180deg, #fffdf8, #f9f2e8);
+      display: grid;
+      gap: 10px;
+    }
+
+    .output-actions,
+    .row-actions,
+    .workspace-actions,
+    .result-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .row-actions {
+      justify-content: flex-end;
+    }
+
+    .mini-btn {
+      padding: 8px 12px;
+      font-size: 12px;
+      border-radius: 999px;
+    }
+
+    .ready-line {
+      margin: 16px 0 20px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .workspace-actions {
+      justify-content: space-between;
+    }
+
+    .results-card,
+    .error-card,
+    .processing-card {
+      padding: 28px;
+      display: none;
+      margin-top: 18px;
+    }
+
+    .results-card.visible,
+    .error-card.visible,
+    .processing-card.visible {
+      display: block;
+    }
+
+    .stats-grid {
+      margin: 18px 0 22px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .stat-card {
+      padding: 16px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, #fffdf8, #f8f1e6);
+      border: 1px solid rgba(183, 166, 140, 0.6);
+    }
+
+    .stat-value {
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+    }
+
+    .stat-label {
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .progress-bar {
+      margin-top: 18px;
+      height: 12px;
+      border-radius: 999px;
+      background: #eadfcf;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(135deg, #173f77, #b57917);
+      transition: width 0.22s ease;
+    }
+
+    .processing-stack {
+      display: grid;
+      gap: 16px;
+      align-items: center;
+      justify-items: center;
+      text-align: center;
+    }
+
+    .horse-wrap {
+      width: 120px;
+      height: 74px;
+      color: var(--gold);
+    }
+
+    .horse-wrap svg { width: 100%; height: 100%; fill: currentColor; }
+
+    .footer-note {
+      margin-top: 18px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .version-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 11px;
+      border-radius: 999px;
+      background: #f9f1e1;
+      border: 1px solid rgba(183, 166, 140, 0.7);
+      color: #6d5f4d;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 1100px) {
+      .hero,
+      .panel-grid,
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .workspace-actions { justify-content: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <section class="hero">
+      <div class="hero-card">
+        <div class="eyebrow">Standalone table redlines</div>
+        <h1>Literoids</h1>
+        <p class="lead">Compare tables across PDFs, Word docs, decks, and spreadsheets, then get one workbook that isolates the actual added, deleted, moved, and modified rows.</p>
+      </div>
+      <div class="hero-card hero-side">
+        <div class="section-header" style="margin-bottom: 0;">
+          <div class="section-copy">
+            <h2 style="font-size: 22px;">What ships in this app</h2>
+            <p class="subcopy">A clean desktop wrapper around the Literoid engine, without the rest of EmmaNeigh.</p>
+          </div>
+          <div class="version-tag" id="appVersion">v0.1.0</div>
+        </div>
+        <div class="hero-pill-grid">
+          <div class="hero-pill"><strong>Batch workspace</strong><span>Fan out many pairs and run them together.</span></div>
+          <div class="hero-pill"><strong>Table-aware matching</strong><span>Rows are matched by content, not raw position.</span></div>
+          <div class="hero-pill"><strong>Excel output</strong><span>One workbook per comparison with color-coded changes.</span></div>
+          <div class="hero-pill"><strong>Local processing</strong><span>No model dependency and no cloud round-trip.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="workspace-card" id="inputState">
+      <div class="section-header">
+        <div class="section-copy">
+          <h2>Comparison Workspace</h2>
+          <p class="subcopy">Drop files directly into the original or modified columns. If you drop multiple files into one side, Literoids will fan them out into separate rows automatically.</p>
+        </div>
+        <div class="workspace-actions">
+          <button class="btn-secondary" id="addRowBtn">Add Row</button>
+        </div>
+      </div>
+
+      <div class="panel-grid">
+        <div class="panel">
+          <h3>Saved Default Output Folder</h3>
+          <p class="hint">This is reused each time you open Literoids on this machine.</p>
+          <div class="path-value default" id="defaultOutputPath">No saved default folder. Output will save next to the original file unless you set one below.</div>
+          <div class="button-row">
+            <button class="btn-secondary mini-btn" id="chooseDefaultOutputBtn">Choose Default Folder</button>
+            <button class="btn-secondary mini-btn hidden" id="resetDefaultOutputBtn">Reset Default</button>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>Current Run Output Folder</h3>
+          <p class="hint">Set one folder for every comparison in this run, while still keeping row-level overrides available below.</p>
+          <div class="path-value default" id="globalOutputPath">No run-level folder selected. Output will follow the row setting or the original file folder.</div>
+          <div class="button-row">
+            <button class="btn-secondary mini-btn" id="chooseGlobalOutputBtn">Choose Folder for This Run</button>
+            <button class="btn-secondary mini-btn hidden" id="resetGlobalOutputBtn">Reset</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 48px;">#</th>
+              <th style="width: 31%;">Original Document</th>
+              <th style="width: 31%;">Modified Document</th>
+              <th style="width: 24%;">Output Folder</th>
+              <th style="width: 14%;">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="pairsTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="ready-line" id="readySummary">0 complete comparison row(s) ready to run.</div>
+
+      <div class="workspace-actions">
+        <div class="footer-note">Supported inputs: PDF, DOCX, DOC, PPTX, PPT, XLSX, XLS. Output is always an XLSX comparison workbook.</div>
+        <button class="btn-primary" id="runBtn" disabled>Generate Comparison Workbook</button>
+      </div>
+    </section>
+
+    <section class="processing-card" id="processingState">
+      <div class="processing-stack">
+        <div class="horse-wrap" aria-hidden="true">
+          <svg viewBox="0 0 100 62" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="50" cy="35" rx="28" ry="16"/>
+            <path d="M 70 28 Q 82 18 85 8 Q 90 16 84 28 Q 78 32 70 32 Z"/>
+            <ellipse cx="88" cy="8" rx="11" ry="7"/>
+            <path d="M 94 2 L 97 -4 L 96 3 Z"/>
+            <circle cx="92" cy="6" r="1.5" fill="#152238"/>
+            <path d="M 84 10 Q 78 4 76 14 Q 72 8 70 18" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M 22 35 Q 10 32 6 42 Q 12 38 14 46" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+            <rect x="62" y="46" width="5" height="14" rx="2"/>
+            <rect x="54" y="46" width="5" height="14" rx="2"/>
+            <rect x="38" y="46" width="5" height="14" rx="2"/>
+            <rect x="30" y="46" width="5" height="14" rx="2"/>
+          </svg>
+        </div>
+        <div>
+          <h2>Processing</h2>
+          <p class="subcopy" id="progressText">Preparing comparison...</p>
+        </div>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    </section>
+
+    <section class="results-card" id="completeState">
+      <h2>Comparison Complete</h2>
+      <p class="result-summary" id="resultText">Generated 1 comparison workbook.</p>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-value" id="rowsAdded">0</div><div class="stat-label">Rows Added</div></div>
+        <div class="stat-card"><div class="stat-value" id="rowsDeleted">0</div><div class="stat-label">Rows Deleted</div></div>
+        <div class="stat-card"><div class="stat-value" id="rowsModified">0</div><div class="stat-label">Rows Modified</div></div>
+        <div class="stat-card"><div class="stat-value" id="tablesCompared">0</div><div class="stat-label">Tables Compared</div></div>
+      </div>
+      <div class="result-actions">
+        <button class="btn-primary" id="downloadBtn">Download Output</button>
+        <button class="btn-secondary" id="openFolderBtn">Open Output Folder</button>
+        <button class="btn-secondary" id="resetBtn">Compare More Documents</button>
+      </div>
+    </section>
+
+    <section class="error-card" id="errorState">
+      <h2>Something Broke</h2>
+      <p class="error-copy" id="errorText">The comparison could not be completed.</p>
+      <div class="button-row">
+        <button class="btn-secondary" id="retryBtn">Try Again</button>
+      </div>
+    </section>
+  </div>
+
+  <script src="./renderer.js"></script>
+</body>
+</html>

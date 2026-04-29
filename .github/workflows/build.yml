@@ -1,0 +1,115 @@
+name: Build Literoids
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+
+      - name: Install Python dependencies
+        run: |
+          cd python
+          pip install -r requirements.txt
+          pip install pyinstaller
+
+      - name: Build processor executable
+        run: |
+          cd python
+          pyinstaller --onefile --strip --name literoids_processor document_redline.py
+        shell: cmd
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
+      - name: Install npm dependencies
+        run: npm install
+
+      - name: Generate app icons from SVG
+        run: node generate-icons.js
+
+      - name: Prepare resources
+        run: |
+          mkdir -p resources/win
+          cp python/dist/literoids_processor.exe resources/win/
+        shell: bash
+
+      - name: Build Electron app (NSIS)
+        run: npx electron-builder --win --publish never
+
+      - name: Upload to Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/Literoids-Setup.exe
+            dist/latest.yml
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  build-mac:
+    runs-on: macos-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+
+      - name: Install Python dependencies
+        run: |
+          cd python
+          pip install -r requirements.txt
+          pip install pyinstaller
+
+      - name: Build processor executable
+        run: |
+          cd python
+          pyinstaller --onefile --strip --name literoids_processor document_redline.py
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
+      - name: Install npm dependencies
+        run: npm install
+
+      - name: Generate app icons from SVG
+        run: node generate-icons.js
+
+      - name: Prepare resources
+        run: |
+          mkdir -p resources/mac
+          cp python/dist/literoids_processor resources/mac/
+          chmod +x resources/mac/literoids_processor
+
+      - name: Build Electron app
+        run: npx electron-builder --mac --publish never
+
+      - name: Upload to Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/*.dmg
+            dist/latest-mac.yml
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

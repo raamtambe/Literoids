@@ -1,0 +1,83 @@
+{
+  "name": "literoids",
+  "version": "0.1.0",
+  "description": "Standalone table comparison workbook generator for legal documents",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "generate-icons": "node generate-icons.js",
+    "build:win": "electron-builder --win",
+    "build:mac": "electron-builder --mac"
+  },
+  "author": "Raam Tambe",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^28.1.0",
+    "electron-builder": "^25.1.8",
+    "sharp": "^0.34.4",
+    "png-to-ico": "^2.1.8"
+  },
+  "dependencies": {
+    "archiver": "^6.0.1"
+  },
+  "build": {
+    "appId": "com.literoids.app",
+    "productName": "Literoids",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "**/*",
+      "!python/**",
+      "!build/**",
+      "!resources/**",
+      "!dist/**",
+      "!generate-icons.js",
+      "!icon.svg"
+    ],
+    "extraResources": [
+      {
+        "from": "resources/${os}",
+        "to": "processor",
+        "filter": [
+          "**/*"
+        ]
+      },
+      {
+        "from": "python",
+        "to": "python",
+        "filter": [
+          "**/*.py"
+        ]
+      }
+    ],
+    "publish": {
+      "provider": "github",
+      "owner": "raamtambe",
+      "repo": "Literoids"
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "icon.ico"
+    },
+    "mac": {
+      "target": "dmg",
+      "icon": "icon.icns"
+    },
+    "nsis": {
+      "guid": "literoids-table-comparison-app",
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "Literoids-Setup.exe",
+      "deleteAppDataOnUninstall": false,
+      "installerIcon": "icon.ico",
+      "uninstallerIcon": "icon.ico",
+      "installerHeaderIcon": "icon.ico",
+      "uninstallDisplayName": "Literoids",
+      "allowElevation": true,
+      "license": "license.txt"
+    }
+  }
+}

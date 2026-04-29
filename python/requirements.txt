@@ -1,0 +1,4 @@
+PyMuPDF==1.23.8
+openpyxl==3.1.2
+python-docx>=0.8.10
+python-pptx>=0.6.21
