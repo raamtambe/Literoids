@@ -7,3 +7,6 @@ python/build/
 python/dist/
 python/__pycache__/
 *.pyc
+icon.ico
+icon.icns
+icon.png

@@ -28,7 +28,7 @@ jobs:
       - name: Build processor executable
         run: |
           cd python
-          pyinstaller --onefile --strip --name literoids_processor document_redline.py
+          pyinstaller --onefile --strip --name literoids_processor literoids_compare.py
         shell: cmd
 
       - name: Set up Node.js
@@ -39,9 +39,6 @@ jobs:
       - name: Install npm dependencies
         run: npm install
 
-      - name: Generate app icons from SVG
-        run: node generate-icons.js
-
       - name: Prepare resources
         run: |
           mkdir -p resources/win
@@ -49,7 +46,7 @@ jobs:
         shell: bash
 
       - name: Build Electron app (NSIS)
-        run: npx electron-builder --win --publish never
+        run: npm run build:win
 
       - name: Upload to Release
         if: startsWith(github.ref, 'refs/tags/')
@@ -82,7 +79,7 @@ jobs:
       - name: Build processor executable
         run: |
           cd python
-          pyinstaller --onefile --strip --name literoids_processor document_redline.py
+          pyinstaller --onefile --strip --name literoids_processor literoids_compare.py
 
       - name: Set up Node.js
         uses: actions/setup-node@v5
@@ -92,9 +89,6 @@ jobs:
       - name: Install npm dependencies
         run: npm install
 
-      - name: Generate app icons from SVG
-        run: node generate-icons.js
-
       - name: Prepare resources
         run: |
           mkdir -p resources/mac
@@ -102,7 +96,7 @@ jobs:
           chmod +x resources/mac/literoids_processor
 
       - name: Build Electron app
-        run: npx electron-builder --mac --publish never
+        run: npm run build:mac
 
       - name: Upload to Release
         if: startsWith(github.ref, 'refs/tags/')

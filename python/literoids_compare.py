@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Literoids - Standalone Table Comparison Workbooks
-v5.3.4: Compare tables across documents and generate redline markup
+v0.2.0: Compare tables across documents and generate workbook comparison output
 
 Supports extracting tables from: PDF, DOCX, PPTX, XLSX
 Output: XLSX (color-coded comparison showing actual row/cell changes)
@@ -907,6 +907,13 @@ def _auto_width(ws):
 # Main Comparison Function
 # =============================================================================
 
+def build_default_output_name(original_path: str, modified_path: str) -> str:
+    """Default output workbook name for comparisons."""
+    orig_name = re.sub(r'[<>:"/\|?*\x00-\x1f]+', ' ', os.path.splitext(os.path.basename(original_path))[0]).strip() or 'Doc 1'
+    mod_name = re.sub(r'[<>:"/\|?*\x00-\x1f]+', ' ', os.path.splitext(os.path.basename(modified_path))[0]).strip() or 'Doc 2'
+    return f"RL - {orig_name} v. {mod_name}.xlsx"
+
+
 def compare_documents(original_path: str, modified_path: str, output_path: str) -> Dict:
     """Compare tables in two documents and generate Excel output."""
 
@@ -988,9 +995,7 @@ def process_batch(pairs: List[Dict], output_folder: str) -> List[Dict]:
         os.makedirs(pair_output_folder, exist_ok=True)
         output_path = pair.get('output')
         if not output_path:
-            orig_name = os.path.splitext(os.path.basename(original))[0]
-            mod_name = os.path.splitext(os.path.basename(modified))[0]
-            output_name = f"Literoids_{orig_name}_vs_{mod_name}.xlsx"
+            output_name = build_default_output_name(original, modified)
             output_path = os.path.join(pair_output_folder, output_name)
         args_list.append((original, modified, output_path))
 
@@ -1023,7 +1028,7 @@ def process_batch(pairs: List[Dict], output_folder: str) -> List[Dict]:
 
 def main():
     if len(sys.argv) < 2:
-        emit("error", message="Usage: document_redline.py <config_json_path>")
+        emit("error", message="Usage: literoids_compare.py <config_json_path>")
         sys.exit(1)
 
     config_path = sys.argv[1]
@@ -1056,11 +1061,9 @@ def main():
                 sys.exit(1)
 
             if not output:
-                orig_name = os.path.splitext(os.path.basename(original))[0]
-                mod_name = os.path.splitext(os.path.basename(modified))[0]
                 output = os.path.join(
                     os.path.dirname(original),
-                    f"Literoids_{orig_name}_vs_{mod_name}.xlsx"
+                    build_default_output_name(original, modified)
                 )
 
             result = compare_documents(original, modified, output)

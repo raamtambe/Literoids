@@ -1,10 +1,13 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
 const invokeChannels = new Set([
+  'check-for-updates',
+  'compare-documents',
   'create-zip-files',
-  'get-app-version',
+  'download-update',
+  'get-app-meta',
+  'install-update',
   'open-folder',
-  'redline-documents',
   'save-file',
   'save-zip',
   'select-files',
@@ -12,7 +15,12 @@ const invokeChannels = new Set([
 ]);
 
 const receiveChannels = new Set([
-  'redline-progress'
+  'comparison-progress',
+  'update-available',
+  'update-downloaded',
+  'update-error',
+  'update-not-available',
+  'update-progress'
 ]);
 
 contextBridge.exposeInMainWorld('literoids', {

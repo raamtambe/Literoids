@@ -1,24 +1,26 @@
 {
   "name": "literoids",
-  "version": "0.1.0",
-  "description": "Standalone table comparison workbook generator for legal documents",
+  "version": "0.2.0",
+  "description": "Standalone workbook comparison app for table-heavy legal documents",
   "main": "main.js",
   "scripts": {
+    "postinstall": "npm run generate-icons",
     "start": "electron .",
     "generate-icons": "node generate-icons.js",
-    "build:win": "electron-builder --win",
-    "build:mac": "electron-builder --mac"
+    "build:win": "electron-builder --win --publish never",
+    "build:mac": "electron-builder --mac --publish never"
   },
   "author": "Raam Tambe",
   "license": "MIT",
   "devDependencies": {
     "electron": "^28.1.0",
     "electron-builder": "^25.1.8",
-    "sharp": "^0.34.4",
-    "png-to-ico": "^2.1.8"
+    "png-to-ico": "^2.1.8",
+    "sharp": "^0.34.4"
   },
   "dependencies": {
-    "archiver": "^6.0.1"
+    "archiver": "^6.0.1",
+    "electron-updater": "^6.6.2"
   },
   "build": {
     "appId": "com.literoids.app",
@@ -32,8 +34,14 @@
       "!build/**",
       "!resources/**",
       "!dist/**",
+      "!.github/**",
+      "!README.md",
+      "!package-lock.json",
       "!generate-icons.js",
-      "!icon.svg"
+      "!icon.svg",
+      "!icon.png",
+      "!icon.ico",
+      "!icon.icns"
     ],
     "extraResources": [
       {
