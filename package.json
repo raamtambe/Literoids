@@ -7,8 +7,10 @@
     "postinstall": "npm run generate-icons",
     "start": "electron .",
     "generate-icons": "node generate-icons.js",
-    "build:win": "electron-builder --win --publish never",
-    "build:mac": "electron-builder --mac --publish never"
+    "build:processor": "node scripts/build-processor.js",
+    "stage:processor": "node scripts/stage-processor.js",
+    "build:win": "npm run build:processor && npm run stage:processor && electron-builder --win --publish never",
+    "build:mac": "npm run build:processor && npm run stage:processor && electron-builder --mac --publish never"
   },
   "author": "Raam Tambe",
   "license": "MIT",
