@@ -1,6 +1,6 @@
 {
   "name": "literoids",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Standalone workbook comparison app for table-heavy legal documents",
   "main": "main.js",
   "scripts": {
