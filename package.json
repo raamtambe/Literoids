@@ -1,14 +1,16 @@
 {
   "name": "literoids",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Standalone workbook comparison app for table-heavy legal documents",
   "main": "main.js",
   "scripts": {
     "postinstall": "npm run generate-icons",
     "start": "electron .",
     "generate-icons": "node generate-icons.js",
-    "build:win": "electron-builder --win --publish never",
-    "build:mac": "electron-builder --mac --publish never"
+    "build:processor": "node scripts/build-processor.js",
+    "stage:processor": "node scripts/stage-processor.js",
+    "build:win": "npm run build:processor && npm run stage:processor && electron-builder --win --publish never",
+    "build:mac": "npm run build:processor && npm run stage:processor && electron-builder --mac --publish never"
   },
   "author": "Raam Tambe",
   "license": "MIT",

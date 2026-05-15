@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Literoids - Standalone Table Comparison Workbooks
-v0.2.0: Compare tables across documents and generate workbook comparison output
+v0.2.1: Compare tables across documents and generate workbook comparison output
 
 Supports extracting tables from: PDF, DOCX, PPTX, XLSX
 Output: XLSX (color-coded comparison showing actual row/cell changes)
@@ -1075,4 +1075,5 @@ def main():
 
 
 if __name__ == "__main__":
+    mp.freeze_support()
     main()

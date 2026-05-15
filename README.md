@@ -38,6 +38,10 @@ npm run build:mac
 npm run build:win
 ```
 
+Install the Python processor dependencies first, then run the platform build you need. On macOS and Linux you can use `python3 -m pip install -r python/requirements.txt pyinstaller`; on Windows the equivalent is `py -3 -m pip install -r python/requirements.txt pyinstaller`.
+
+The build scripts now compile and stage the native processor automatically for the current platform, so the packaged macOS and Windows apps do not depend on a manually created `resources/` folder.
+
 ## Releases
 
 GitHub Actions builds macOS and Windows releases whenever a `v*` tag is pushed.

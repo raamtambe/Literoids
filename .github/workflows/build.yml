@@ -4,6 +4,7 @@ on:
   push:
     tags:
       - 'v*'
+  pull_request:
   workflow_dispatch:
 
 jobs:
@@ -25,12 +26,6 @@ jobs:
           pip install -r requirements.txt
           pip install pyinstaller
 
-      - name: Build processor executable
-        run: |
-          cd python
-          pyinstaller --onefile --strip --name literoids_processor literoids_compare.py
-        shell: cmd
-
       - name: Set up Node.js
         uses: actions/setup-node@v5
         with:
@@ -38,12 +33,6 @@ jobs:
 
       - name: Install npm dependencies
         run: npm install
-
-      - name: Prepare resources
-        run: |
-          mkdir -p resources/win
-          cp python/dist/literoids_processor.exe resources/win/
-        shell: bash
 
       - name: Build Electron app (NSIS)
         run: npm run build:win
@@ -76,11 +65,6 @@ jobs:
           pip install -r requirements.txt
           pip install pyinstaller
 
-      - name: Build processor executable
-        run: |
-          cd python
-          pyinstaller --onefile --strip --name literoids_processor literoids_compare.py
-
       - name: Set up Node.js
         uses: actions/setup-node@v5
         with:
@@ -88,12 +72,6 @@ jobs:
 
       - name: Install npm dependencies
         run: npm install
-
-      - name: Prepare resources
-        run: |
-          mkdir -p resources/mac
-          cp python/dist/literoids_processor resources/mac/
-          chmod +x resources/mac/literoids_processor
 
       - name: Build Electron app
         run: npm run build:mac

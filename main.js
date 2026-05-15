@@ -2,7 +2,7 @@ const { app, BrowserWindow, dialog, ipcMain, shell } = require('electron');
 const fs = require('fs');
 const path = require('path');
 const archiver = require('archiver');
-const { spawn } = require('child_process');
+const { spawn, spawnSync } = require('child_process');
 
 const APP_VERSION = app.getVersion();
 const SUPPORTED_EXTENSIONS = ['pdf', 'docx', 'doc', 'pptx', 'ppt', 'xlsx', 'xls'];
@@ -154,6 +154,29 @@ function getProcessorBinaryPath() {
   return null;
 }
 
+function getPythonCommand() {
+  const candidates = process.platform === 'win32'
+    ? [
+        { command: 'python', prefixArgs: [] },
+        { command: 'py', prefixArgs: ['-3'] },
+        { command: 'py', prefixArgs: [] },
+        { command: 'python3', prefixArgs: [] }
+      ]
+    : [
+        { command: 'python3', prefixArgs: [] },
+        { command: 'python', prefixArgs: [] }
+      ];
+
+  for (const candidate of candidates) {
+    const probe = spawnSync(candidate.command, [...candidate.prefixArgs, '--version'], { stdio: 'ignore' });
+    if (probe.status === 0) {
+      return candidate;
+    }
+  }
+
+  return null;
+}
+
 function spawnProcessor(configPath) {
   const binaryPath = getProcessorBinaryPath();
   if (binaryPath) {
@@ -168,8 +191,16 @@ function spawnProcessor(configPath) {
     throw new Error('Literoids processor not found.');
   }
 
-  const pythonCommand = process.platform === 'win32' ? 'python' : 'python3';
-  return spawn(pythonCommand, [scriptPath, configPath]);
+  const python = getPythonCommand();
+  if (!python) {
+    throw new Error(
+      process.platform === 'win32'
+        ? 'Python 3 is required to run Literoids from source on Windows. Install Python and ensure `python` or `py` is available in PATH.'
+        : 'Python 3 is required to run Literoids from source. Install Python and ensure `python3` is available in PATH.'
+    );
+  }
+
+  return spawn(python.command, [...python.prefixArgs, scriptPath, configPath]);
 }
 
 async function runLiteroidsCompare(config = {}) {
